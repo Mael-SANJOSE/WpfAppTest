@@ -1,8 +1,10 @@
-﻿using WpfAppTest.Core.FunctionalServices.Interfaces;
+﻿using System.Data;
+using WpfAppTest.Core.FunctionalServices.ContactService.Enums;
 using WpfAppTest.Core.Models;
 using WpfAppTest.Data.Repositories.Interfaces.Common;
+using UpdateStatus = WpfAppTest.Core.FunctionalServices.ContactService.Enums.UpdateStatus;
 
-namespace WpfAppTest.Core.FunctionalServices.Services
+namespace WpfAppTest.Core.FunctionalServices.ContactService
 {
     public class ContactService : IContactService
     {
@@ -18,9 +20,16 @@ namespace WpfAppTest.Core.FunctionalServices.Services
         /// </summary>
         /// <param name="contact">The contact to create</param>
         /// <returns></returns>
-        public async Task CreateAsync(Contact contact)
+        public async Task<CreateStatus> CreateAsync(Contact contact)
         {
+            // On contrôle que le contact n'existe pas déjà
+            Data.Entities.Common.Contact? contactAlreadyExists = await _repository.GetByFirstnameAndLastnameAsync(contact.Firstname, contact.Lastname);
+            if (contactAlreadyExists != null)
+                return CreateStatus.AlreadyExists;
+
             await _repository.CreateAsync(new Data.Entities.Common.Contact() { Id = contact.Id, Firstname = contact.Firstname, Lastname = contact.Lastname });
+
+            return CreateStatus.Success;
         }
 
         /// <summary>
@@ -56,8 +65,13 @@ namespace WpfAppTest.Core.FunctionalServices.Services
         /// </summary>
         /// <param name="contact">The contact to update</param>
         /// <returns></returns>
-        public async Task Update(Contact contact)
+        public async Task<UpdateStatus> Update(Contact contact)
         {
+            // On contrôle que le contact modifié n'existe pas déjà
+            Data.Entities.Common.Contact? contactAlreadyExists = await _repository.GetByFirstnameAndLastnameAsync(contact.Firstname, contact.Lastname);
+            if (contactAlreadyExists != null)
+                return UpdateStatus.AlreadyExists;
+
             Data.Entities.Common.Contact? entityContact = await _repository.GetByIdAsync(contact.Id);
 
             if (entityContact != null)
@@ -67,6 +81,8 @@ namespace WpfAppTest.Core.FunctionalServices.Services
 
                 await _repository.Update(entityContact);
             }
+
+            return UpdateStatus.Success;
         }
 
         /// <summary>

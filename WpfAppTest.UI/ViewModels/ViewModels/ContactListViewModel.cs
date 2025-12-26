@@ -1,7 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
-using WpfAppTest.Core.FunctionalServices.Interfaces;
+using WpfAppTest.Core.FunctionalServices.ContactService;
 using WpfAppTest.Core.Models;
 using WpfAppTest.UI.Enums;
 using WpfAppTest.UI.Messages;
@@ -33,8 +33,6 @@ namespace WpfAppTest.UI.ViewModels.ViewModels
         public ICommand AddContactCommand { get; }
         public ICommand EditContactCommand { get; }
         public ICommand DeleteContactCommand { get; }
-        public ICommand OpenMessageBoxCommand { get; }
-
         public ContactListViewModel(
             IContactService contactService,
             INavigationService navigationService,
@@ -51,7 +49,6 @@ namespace WpfAppTest.UI.ViewModels.ViewModels
             AddContactCommand = new RelayCommand(AddContact);
             EditContactCommand = new RelayCommand<Contact>(EditContact);
             DeleteContactCommand = new RelayCommand<Contact>(DeleteContact);
-            OpenMessageBoxCommand = new RelayCommand(OpenMessageBox);
 
             // S'abonner aux messages
             _messenger.Register<ContactSavedMessage>(this, OnContactSaved);
@@ -86,26 +83,18 @@ namespace WpfAppTest.UI.ViewModels.ViewModels
         {
             if (contact != null)
             {
-                var result = MessageBox.Show(
-                    $"Voulez-vous vraiment supprimer {contact.FullName} ?",
-                    "Confirmation",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
+                // Affichage de la fenêtre de confirmation
+                ConfirmationViewModel confirmationViewModel = new ConfirmationViewModel(@"Supprimer le contact ?", $@"Voulez-vous réellement supprimer le contact {contact.Firstname} {contact.Lastname} ?", _dialogService);
+                bool? showDialogResult = _dialogService.ShowDialog(confirmationViewModel);
 
-                if (result == MessageBoxResult.Yes)
+                if (showDialogResult.HasValue && showDialogResult.Value)
                 {
                     await _contactService.Delete(contact);
                     Contacts.Remove(contact);
                 }
             }
         }
-
-        private void OpenMessageBox()
-        {
-            ConfirmationViewModel dialogViewModel = new ConfirmationViewModel("Test titre", _dialogService);
-            _dialogService.ShowDialog(dialogViewModel);
-        }
-
+              
         private void OnContactSaved(ContactSavedMessage message)
         {
             // Recharger la liste après sauvegarde

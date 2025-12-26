@@ -17,7 +17,8 @@ namespace WpfAppTest.UI.Services.Services
         public DialogService()
         {
             // Enregistrer les associations ViewModel -> View
-            RegisterDialog<ConfirmationViewModel, DialogView>();
+            RegisterDialog<InformationViewModel, InformationView>();
+            RegisterDialog<ConfirmationViewModel, ConfirmationView>();
             //RegisterDialog<CustomConfirmViewModel, CustomConfirmDialog>();
             //RegisterDialog<ProgressDialogViewModel, ProgressDialog>();
         }
@@ -45,7 +46,7 @@ namespace WpfAppTest.UI.Services.Services
                     $"Aucune vue enregistrée pour le ViewModel {viewModelType.Name}");
             }
 
-            Window window = (Window)Activator.CreateInstance(viewType)!;            
+            Window window = (Window)Activator.CreateInstance(viewType)!;
             window.DataContext = viewModel;
             window.Owner = Application.Current.MainWindow;
             window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -78,7 +79,16 @@ namespace WpfAppTest.UI.Services.Services
             }
         }
 
-        //MessageBox.Show(message, title);
+        public void CloseDialog<TViewModel>(TViewModel viewModel) where TViewModel : ViewModelBase
+        {
+            if (viewModel == null)
+                throw new ArgumentNullException(nameof(viewModel));
+
+            if (_openWindows.TryGetValue(viewModel, out Window? window))
+           {
+                window.Close();
+            }
+        }
     }
 }
 

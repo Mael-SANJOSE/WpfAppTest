@@ -18,4 +18,10 @@
     <ProjectReference Include="..\WpfAppTest.Data\WpfAppTest.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="Views\InformationView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
 </Project>

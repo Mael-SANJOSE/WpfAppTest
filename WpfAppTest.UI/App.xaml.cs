@@ -1,8 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
-using WpfAppTest.Core.FunctionalServices.Interfaces;
-using WpfAppTest.Core.FunctionalServices.Services;
+using WpfAppTest.Core.FunctionalServices.ContactService;
 using WpfAppTest.Data.Context;
 using WpfAppTest.Data.Repositories.Interfaces.Common;
 using WpfAppTest.Data.Repositories.Services.Common;
@@ -52,11 +51,13 @@ namespace WpfAppTest.UI
             services.AddTransient<ContactListViewModel>();
             services.AddTransient<ContactDetailViewModel>();
 
+            services.AddTransient<InformationViewModel>();
             services.AddTransient<ConfirmationViewModel>();
 
             // Enregistrement des Views
             services.AddTransient<MainWindow>();
-            services.AddTransient<DialogView>();
+            services.AddTransient<InformationView>();
+            services.AddTransient<ConfirmationView>();
         }
 
         protected override async void OnStartup(StartupEventArgs e)

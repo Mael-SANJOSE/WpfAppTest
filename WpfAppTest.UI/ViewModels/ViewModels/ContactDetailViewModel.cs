@@ -1,7 +1,6 @@
-﻿using Microsoft.IdentityModel.Tokens;
-using System.Reflection.Metadata;
-using System.Windows.Input;
-using WpfAppTest.Core.FunctionalServices.Interfaces;
+﻿using System.Windows.Input;
+using WpfAppTest.Core.FunctionalServices.ContactService;
+using WpfAppTest.Core.FunctionalServices.ContactService.Enums;
 using WpfAppTest.Core.Models;
 using WpfAppTest.UI.Enums;
 using WpfAppTest.UI.Messages;
@@ -14,19 +13,26 @@ namespace WpfAppTest.UI.ViewModels.ViewModels
     {
         private readonly IContactService _contactService;
         private readonly INavigationService _navigationService;
-        private readonly IMessengerService _messenger;
+        private readonly IMessengerService _messengerService;
+        private readonly IDialogService _dialogService;
+
+        private string _beforeUpdateContactFullName;
 
         private ScreenMode ScreenMode { get; set; }
         public ICommand SaveCommand { get; }
 
+       
+
         public ContactDetailViewModel(
             IContactService contactService,
             INavigationService navigationService,
-            IMessengerService messenger)
+            IMessengerService messengerService,
+            IDialogService dialogService)
         {
             _contactService = contactService;
             _navigationService = navigationService;
-            _messenger = messenger;
+            _messengerService = messengerService;
+            _dialogService = dialogService;
 
             SaveCommand = new RelayCommand(Save);
         }
@@ -34,14 +40,53 @@ namespace WpfAppTest.UI.ViewModels.ViewModels
         private async void Save()
         {
             if (ScreenMode == ScreenMode.Creation)
-                await _contactService.CreateAsync(Contact);
+            {
+                // Affichage de la fenêtre de confirmation
+                ConfirmationViewModel confirmationViewModel = new ConfirmationViewModel(@"Ajouter un nouveau contact ?", $@"Voulez-vous réellement ajouter le nouveau contact {Contact.Firstname} {Contact.Lastname} ?", _dialogService);
+                bool? showDialogResult = _dialogService.ShowDialog(confirmationViewModel);
+
+                if (showDialogResult.HasValue && showDialogResult.Value)
+                {
+                    CreateStatus createAsyncReturn = await _contactService.CreateAsync(Contact);
+
+                    if (createAsyncReturn == CreateStatus.AlreadyExists)
+                    {
+                        InformationViewModel informationViewModel = new InformationViewModel(@"Contact déjà existant", $@"Le contact {Contact.Firstname} {Contact.Lastname} existe déjà", _dialogService);
+                        _dialogService.ShowDialog(informationViewModel);
+                    }
+                    else
+                    {
+                        // Envoyer un message pour notifier les autres vues
+                        _messengerService.Send(new ContactSavedMessage(Contact));
+
+                        NavigateBack();
+                    }
+                }
+            }
             else
-                await _contactService.Update(Contact);
+            {
+                // Affichage de la fenêtre de confirmation
+                ConfirmationViewModel confirmationViewModel = new ConfirmationViewModel(@"Modifier le contact ?", $@"Voulez-vous réellement modifier le contact {_beforeUpdateContactFullName} ?", _dialogService);
+                bool? showDialogResult = _dialogService.ShowDialog(confirmationViewModel);
 
-            // Envoyer un message pour notifier les autres vues
-            _messenger.Send(new ContactSavedMessage(Contact));
+                if (showDialogResult.HasValue && showDialogResult.Value)
+                {
+                    UpdateStatus updateAsyncReturn = await _contactService.Update(Contact);
 
-            NavigateBack();
+                    if (updateAsyncReturn == UpdateStatus.AlreadyExists)
+                    {
+                        InformationViewModel informationViewModel = new InformationViewModel(@"Contact déjà existant", $@"Le contact {Contact.Firstname} {Contact.Lastname} existe déjà", _dialogService);
+                        _dialogService.ShowDialog(informationViewModel);
+                    }
+                    else
+                    { 
+                        // Envoyer un message pour notifier les autres vues
+                        _messengerService.Send(new ContactSavedMessage(Contact));
+
+                        NavigateBack();
+                    }
+                }
+            }
         }
 
         public void OnNavigatedTo(params object[] parameters)
@@ -56,18 +101,17 @@ namespace WpfAppTest.UI.ViewModels.ViewModels
 
                     // Mode édition
                     Contact = contact;
-                    Title = $"Modifier {contact.FullName}"; 
-                    
+                    _beforeUpdateContactFullName = contact.FullName;
+                    Title = $"Modifier {contact.FullName}";
+
                     break;
 
-                default :
+                default:
                     // Mode création
                     Contact = new Contact();
                     Title = "Nouveau contact";
 
                     break;
-
-
             }
         }
 

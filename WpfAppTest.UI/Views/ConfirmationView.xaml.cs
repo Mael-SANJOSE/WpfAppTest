@@ -3,11 +3,11 @@
 namespace WpfAppTest.UI.Views
 {
     /// <summary>
-    /// Logique d'interaction pour DialogView.xaml
+    /// Logique d'interaction pour ConfirmationView.xaml
     /// </summary>
-    public partial class DialogView : Window
+    public partial class ConfirmationView : Window
     {
-        public DialogView()
+        public ConfirmationView()
         {
             InitializeComponent();
         }

@@ -1,6 +1,7 @@
-﻿using WpfAppTest.Core.Models;
+﻿using WpfAppTest.Core.FunctionalServices.ContactService.Enums;
+using WpfAppTest.Core.Models;
 
-namespace WpfAppTest.Core.FunctionalServices.Interfaces
+namespace WpfAppTest.Core.FunctionalServices.ContactService
 {
     /// <summary>
     /// Contact service methods interface
@@ -12,7 +13,7 @@ namespace WpfAppTest.Core.FunctionalServices.Interfaces
         /// </summary>
         /// <param name="contact">The contact to create</param>
         /// <returns></returns>
-        Task CreateAsync(Contact contact);
+        Task<CreateStatus> CreateAsync(Contact contact);
 
         /// <summary>
         /// Get a contact by id
@@ -32,7 +33,7 @@ namespace WpfAppTest.Core.FunctionalServices.Interfaces
         /// </summary>
         /// <param name="contact">The contact to update</param>
         /// <returns></returns>
-        Task Update(Contact contact);
+        Task<UpdateStatus> Update(Contact contact);
 
         /// <summary>
         /// Delete a contact
