@@ -16,10 +16,10 @@
         </Grid.RowDefinitions>
 
         <Label Content="Prénom" Grid.Row="0" Grid.Column="1" Margin="0,5"/>
-        <TextBox Text="{Binding Contact.Firstname, UpdateSourceTrigger=PropertyChanged}" Grid.Row="0" Grid.Column="2" Margin="0,5" VerticalContentAlignment="Center"/>
+        <TextBox Text="{Binding Contact.Firstname, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" Grid.Row="0" Grid.Column="2" Margin="0,5" VerticalContentAlignment="Center"/>
 
         <Label Content="Nom" Grid.Row="1" Grid.Column="1" Margin="0,5"/>
-        <TextBox Text="{Binding Contact.Lastname, UpdateSourceTrigger=PropertyChanged}" Grid.Row="1" Grid.Column="2" Margin="0,5" VerticalContentAlignment="Center"/>
+        <TextBox Text="{Binding Contact.Lastname, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" Grid.Row="1" Grid.Column="2" Margin="0,5" VerticalContentAlignment="Center"/>
 
         <Button Content="Valider" Command="{Binding SaveCommand}" Grid.ColumnSpan="4" Grid.Row="2"/>
     </Grid>
